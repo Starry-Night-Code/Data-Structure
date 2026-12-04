@@ -61,8 +61,18 @@ static Rank binSearch3 ( T* A, T const& e, Rank lo, Rank hi ) // 二分查找算
         ( e < A[mi] ) ? hi = mi : lo = mi + 1; // 经比较后确定深入[lo, mi)或(mi, hi)
     } // 出口时hi = lo，查找区间为空集[lo, hi)
     return --lo; // 查找失败时返回小于e的最大元素的秩；若查找成功，则返回最后一个命中元素的秩
-}
+} // 返回第一个小于等于e的元素的秩
 
+template <typename T>
+static Rank binSearch4 ( T* A, T const& e, Rank lo, Rank hi ) // 二分查找算法（版本C）：在有序向量的区间[lo, hi)内查找元素e，0 <= lo < hi <= _size
+{
+    while ( lo < hi ) // 每步迭代仅有两个分支；成功查找不能提前终止
+    {
+        Rank mi = ( lo + hi ) >> 1; // 以中点为轴点
+        ( e <= A[mi] ) ? hi = mi : lo = mi + 1; // 经比较后确定深入[lo, mi)或(mi, hi)
+    } // 出口时hi = lo，查找区间为空集[lo, hi)
+    return lo; // 返回第一个大于等于e的元素的秩
+}
 
 template <typename T>
 class Vector
