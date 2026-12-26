@@ -10,6 +10,7 @@ class Vertex
     data(d), inDegree(0), outDegree(0), dTime(-1), fTime(-1),
     status(UNDISCOVERED), parent(-1), priority(INT_MAX) {}
 };
+
 template <typename Te>
 class Edge // 边对象
 {
@@ -268,14 +269,14 @@ bool Bellman_Ford()
         dist[i] = (i == original ? 0 : MAX);
     for (int k = 1; k <= nodenum - 1; ++k) // nodenum-1次迭代
         for (int j = 1; j <= edgenum; ++j) // 对原公式n2次松弛，简化为e次边的松弛
-            if (dist[edge[j].v]>dist[edge[j].u]+edge[j].cost)
+            if (dist[edge[j].u] != MAX && dist[edge[j].v]>dist[edge[j].u]+edge[j].cost)
             {   
                 dist[edge[j].v]=dist[edge[j].u]+edge[j].cost;
                 pred[edge[j].v] = edge[j].u;
             }
     bool negative = false; // 判断是否含有负权回路  
     for (int j = 1; j <= edgenum; ++j) // 再做一次迭代看是否有任意边可改进，若是则有负权和回路
-        if(dist[edge[j].v] > dist[edge[j].u]+edge[j].cost)
+        if(dist[edge[j].u] != MAX && dist[edge[j].v] > dist[edge[j].u]+edge[j].cost)
         {
             negative = true;
             break;
@@ -319,7 +320,7 @@ void Floyd()
 
 // 拓扑排序算法实现
 template<typename Tv, typename Te>
-void Graph<Tv, Te>::TS ()
+bool Graph<Tv, Te>::TS ()
 {
     Stack<int> S; 
     for(int i=0; i<n; i++)
@@ -329,15 +330,15 @@ void Graph<Tv, Te>::TS ()
         return false;
     while ( !S.empty() )
     {
-        int s = S.pop();
-        status ( s ) = DISCOVERED;
+        int v = S.pop();
+        status ( v ) = DISCOVERED;
         for ( int u = firstNbr ( v ); -1 < u; u = nextNbr ( v, u ) )
             if ( UNDISCOVERED == status ( u ) )
 		        if((--V[u].inDegree)==0)
                     S.push(u);
 	}
     for(int i=0; i<n; i++)
-        if(status (s) != DISCOVERED)
+        if(status (i) != DISCOVERED)
             return false;
     return true;
 }
